@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Rewind Machine</title>
+        <link rel="stylesheet" href="/style.css" />
+        <link
+            rel="icon"
+            href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath d=%27M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4%27 fill=%27none%27 stroke=%27%23f2c200%27 stroke-width=%272%27/%3E%3C/svg%3E"
+        />
+    </head>
+    <body>
+        <div id="boot" class="boot">
+            <div class="brk" style="--c: var(--yellow)">
+                <div class="tab">SYSTEM</div>
+                <div id="boot-msg" class="boot-msg">INDEXING ARCHIVE</div>
+                <div class="meter"><div id="boot-bar"></div></div>
+                <div id="boot-count" class="dim">—</div>
+            </div>
+        </div>
+
+        <header class="top">
+            <div class="tab solid">ARCHIVE&nbsp;//&nbsp;SCREEN&nbsp;FEED</div>
+            <div class="dim" id="span">—</div>
+            <div class="spacer"></div>
+            <div class="tab" id="state">PAUSED</div>
+            <div class="tab solid mono-lg" id="clock">--:--:--</div>
+        </header>
+
+        <main class="stage" id="stage">
+            <div class="frame" id="frame">
+                <video id="va" muted playsinline preload="auto"></video>
+                <video id="vb" muted playsinline preload="auto"></video>
+                <div class="brk subject" style="--c: var(--yellow)"></div>
+                <div class="frame-tag tl tab solid" id="ftag-date">
+                    ----.--.--
+                </div>
+                <div class="frame-tag tr tab" id="ftag-frame">
+                    FRAME ---/---
+                </div>
+                <div class="frame-tag bl tab" id="ftag-load"></div>
+            </div>
+
+            <aside class="panel">
+                <section class="brk" style="--c: var(--fg)">
+                    <div class="tab solid">TIMESTAMP</div>
+                    <dl>
+                        <dt>DATE</dt>
+                        <dd id="t-date">—</dd>
+                        <dt>TIME</dt>
+                        <dd id="t-time">—</dd>
+                        <dt>ACCURACY</dt>
+                        <dd class="dim">EST. FROM FILE TIMES</dd>
+                    </dl>
+                </section>
+                <section class="brk" style="--c: var(--fg)">
+                    <div class="tab solid">SOURCE</div>
+                    <dl>
+                        <dt>CHUNK</dt>
+                        <dd id="s-chunk">—</dd>
+                        <dt>INDEX</dt>
+                        <dd id="s-index">—</dd>
+                        <dt>FRAME</dt>
+                        <dd id="s-frame">—</dd>
+                        <dt>RES</dt>
+                        <dd id="s-res">—</dd>
+                        <dt>CODEC</dt>
+                        <dd id="s-codec">—</dd>
+                    </dl>
+                </section>
+                <section class="brk" style="--c: var(--fg)">
+                    <div class="tab solid">PLAYBACK</div>
+                    <dl>
+                        <dt>RATE</dt>
+                        <dd id="p-rate">—</dd>
+                        <dt>≈ REAL</dt>
+                        <dd id="p-real">—</dd>
+                    </dl>
+                </section>
+                <section class="brk" style="--c: var(--dim)">
+                    <div class="tab">ARCHIVE</div>
+                    <dl>
+                        <dt>CHUNKS</dt>
+                        <dd id="a-chunks">—</dd>
+                        <dt>COVERAGE</dt>
+                        <dd id="a-hours">—</dd>
+                    </dl>
+                </section>
+                <section class="keys dim">
+                    <div><kbd>SPACE</kbd> PLAY / PAUSE</div>
+                    <div><kbd>← →</kbd> FRAME &nbsp; <kbd>⇧</kbd> CHUNK</div>
+                    <div><kbd>[ ]</kbd> RATE &nbsp; <kbd>G</kbd> GO TO</div>
+                    <div>
+                        <kbd>SCROLL</kbd> ZOOM &nbsp; <kbd>⇧ SCROLL</kbd> PAN
+                    </div>
+                    <div><kbd>F</kbd> FIT ALL &nbsp; <kbd>D</kbd> FIT DAY</div>
+                </section>
+            </aside>
+        </main>
+
+        <footer class="timeline">
+            <canvas id="tl"></canvas>
+        </footer>
+
+        <dialog id="goto">
+            <form method="dialog" class="brk" style="--c: var(--yellow)">
+                <div class="tab solid">GO TO</div>
+                <input id="goto-in" type="datetime-local" step="1" />
+                <div class="row">
+                    <button value="cancel" class="tab">CANCEL</button
+                    ><button value="ok" class="tab solid">ACQUIRE</button>
+                </div>
+            </form>
+        </dialog>
+
+        <script src="/app.js" type="module"></script>
+    </body>
+</html>
