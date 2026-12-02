@@ -211,12 +211,6 @@ function step(df) {
   show(i, f)
   follow()
 }
-function stepChunk(d) {
-  setPlaying(false)
-  const i = Math.min(chunks.length - 1, Math.max(0, st.i + d))
-  show(i, 0)
-  follow()
-}
 
 // ---------- frame layout (fit video aspect into stage, brackets hug the image) ----------
 function layoutFrame() {
@@ -521,10 +515,10 @@ addEventListener("keydown", (e) => {
     setPlaying(!st.playing)
   } else if (k === "ArrowLeft") {
     e.preventDefault()
-    e.shiftKey ? stepChunk(-1) : step(-1)
+    step(-1)
   } else if (k === "ArrowRight") {
     e.preventDefault()
-    e.shiftKey ? stepChunk(1) : step(1)
+    step(1)
   } else if (k === "[" || k === "]") {
     const i = RATES.indexOf(st.rate) + (k === "]" ? 1 : -1)
     st.rate = RATES[Math.min(RATES.length - 1, Math.max(0, i))]
