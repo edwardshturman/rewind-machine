@@ -6,6 +6,9 @@
     --yellow: #f2c200;
     --red: #e2342b;
     --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --panel-w: 248px;
+    --gutter: 14px; /* shared left edge: header + player */
+    --timeline-h: 132px;
     color-scheme: dark;
 }
 
@@ -15,6 +18,7 @@
 html,
 body {
     height: 100%;
+    height: 100dvh;
     margin: 0;
 }
 body {
@@ -24,7 +28,7 @@ body {
     letter-spacing: 0.08em;
     text-transform: uppercase;
     display: grid;
-    grid-template-rows: auto 1fr 132px;
+    grid-template-rows: auto minmax(0, 1fr) var(--timeline-h);
     overflow: hidden;
     user-select: none;
 }
@@ -92,19 +96,33 @@ header.top {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 10px 14px;
+    padding: 10px var(--gutter);
     border-bottom: 1px dashed var(--faint);
+    min-width: 0;
+}
+#span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .stage {
     display: grid;
-    grid-template-columns: 1fr 248px;
+    grid-template-columns: minmax(0, 1fr) var(--panel-w);
     min-height: 0;
+}
+/* JS sizes #frame to the video's aspect ratio within this box's content area;
+   vertical padding leaves room for the frame tags */
+.viewport {
+    display: grid;
+    place-items: center start;
+    padding: 36px var(--gutter);
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
 }
 #frame {
     position: relative;
-    place-self: center;
-    margin: 18px;
 }
 #frame video {
     position: absolute;
@@ -118,27 +136,24 @@ header.top {
 #frame video.front {
     visibility: visible;
 }
-.subject {
-    position: absolute;
-    inset: -8px;
-    --l: 28px;
-    --w: 3px;
-    pointer-events: none;
-}
 .frame-tag {
     position: absolute;
 }
 .frame-tag.tl {
     top: -26px;
-    left: -8px;
+    left: 0;
 }
 .frame-tag.tr {
     top: -26px;
-    right: -8px;
+    right: 0;
 }
 .frame-tag.bl {
     bottom: -26px;
-    left: -8px;
+    left: 0;
+}
+.frame-tag.br {
+    bottom: -26px;
+    right: 0;
 }
 #ftag-load:empty {
     display: none;
@@ -157,7 +172,7 @@ header.top {
 .panel {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 28px;
     padding: 18px 14px 14px 0;
     overflow: auto;
 }
@@ -185,8 +200,13 @@ dd {
 }
 .keys {
     display: grid;
-    gap: 4px;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 5px 10px;
     font-size: 10px;
+}
+.keys kbd {
+    justify-self: start;
 }
 kbd {
     font: inherit;
@@ -246,6 +266,7 @@ dialog {
     color: var(--fg);
     border: 0;
     padding: 0;
+    overflow: visible; /* UA default (auto) clips the half-raised GO TO tab */
 }
 dialog::backdrop {
     background: rgb(0 0 0 / 0.7);
@@ -278,4 +299,50 @@ dialog button {
     font: inherit;
     letter-spacing: inherit;
     cursor: pointer;
+}
+
+/* ---------- responsive ---------- */
+/* sidebar goes away; header clock + frame tags carry the essentials */
+@media (max-width: 960px) {
+    .stage {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .panel {
+        display: none;
+    }
+}
+@media (max-width: 640px) {
+    :root {
+        --timeline-h: 116px;
+        --gutter: 10px;
+    }
+    header.top {
+        gap: 8px;
+        padding-block: 8px;
+    }
+    #span {
+        display: none;
+    }
+    .mono-lg {
+        font-size: 11px;
+    }
+    .frame-tag {
+        font-size: 10px;
+    }
+}
+@media (max-width: 420px) {
+    .wide {
+        display: none;
+    }
+}
+
+/* HUD-style focus instead of the browser's blue ring */
+dialog input:focus,
+dialog button:focus-visible {
+    outline: 1px solid var(--yellow);
+    outline-offset: 2px;
+}
+dialog input:focus {
+    border-color: var(--yellow);
+    outline: none;
 }
