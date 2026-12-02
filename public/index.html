@@ -21,7 +21,9 @@
         </div>
 
         <header class="top">
-            <div class="tab solid">ARCHIVE&nbsp;//&nbsp;SCREEN&nbsp;FEED</div>
+            <div class="tab solid">
+                ARCHIVE<span class="wide">&nbsp;//&nbsp;SCREEN&nbsp;FEED</span>
+            </div>
             <div class="dim" id="span">—</div>
             <div class="spacer"></div>
             <div class="tab" id="state">PAUSED</div>
@@ -29,17 +31,17 @@
         </header>
 
         <main class="stage" id="stage">
-            <div class="frame" id="frame">
-                <video id="va" muted playsinline preload="auto"></video>
-                <video id="vb" muted playsinline preload="auto"></video>
-                <div class="brk subject" style="--c: var(--yellow)"></div>
-                <div class="frame-tag tl tab solid" id="ftag-date">
-                    ----.--.--
+            <div class="viewport" id="viewport">
+                <div class="frame" id="frame">
+                    <video id="va" muted playsinline preload="auto"></video>
+                    <video id="vb" muted playsinline preload="auto"></video>
+                    <div class="frame-tag tl tab solid" id="ftag-date">—</div>
+                    <div class="frame-tag tr tab" id="ftag-frame">
+                        FRAME ---/---
+                    </div>
+                    <div class="frame-tag bl tab" id="ftag-load"></div>
+                    <div class="frame-tag br tab" id="ftag-rate"></div>
                 </div>
-                <div class="frame-tag tr tab" id="ftag-frame">
-                    FRAME ---/---
-                </div>
-                <div class="frame-tag bl tab" id="ftag-load"></div>
             </div>
 
             <aside class="panel">
@@ -51,7 +53,7 @@
                         <dt>TIME</dt>
                         <dd id="t-time">—</dd>
                         <dt>ACCURACY</dt>
-                        <dd class="dim">EST. FROM FILE TIMES</dd>
+                        <dd class="dim">ESTIMATED</dd>
                     </dl>
                 </section>
                 <section class="brk" style="--c: var(--fg)">
@@ -78,23 +80,16 @@
                         <dd id="p-real">—</dd>
                     </dl>
                 </section>
-                <section class="brk" style="--c: var(--dim)">
-                    <div class="tab">ARCHIVE</div>
-                    <dl>
-                        <dt>CHUNKS</dt>
-                        <dd id="a-chunks">—</dd>
-                        <dt>COVERAGE</dt>
-                        <dd id="a-hours">—</dd>
-                    </dl>
-                </section>
                 <section class="keys dim">
-                    <div><kbd>SPACE</kbd> PLAY / PAUSE</div>
-                    <div><kbd>← →</kbd> FRAME &nbsp; <kbd>⇧</kbd> CHUNK</div>
-                    <div><kbd>[ ]</kbd> RATE &nbsp; <kbd>G</kbd> GO TO</div>
-                    <div>
-                        <kbd>SCROLL</kbd> ZOOM &nbsp; <kbd>⇧ SCROLL</kbd> PAN
-                    </div>
-                    <div><kbd>F</kbd> FIT ALL &nbsp; <kbd>D</kbd> FIT DAY</div>
+                    <kbd>SPACE</kbd><span>PLAY / PAUSE</span>
+                    <kbd>← →</kbd><span>FRAME</span>
+                    <kbd>⇧← ⇧→</kbd><span>CHUNK</span>
+                    <kbd>[ ]</kbd><span>RATE</span>
+                    <kbd>G</kbd><span>GO TO</span>
+                    <kbd>SCROLL</kbd><span>ZOOM</span>
+                    <kbd>⇧ SCROLL</kbd><span>PAN</span>
+                    <kbd>F</kbd><span>FIT ALL</span>
+                    <kbd>D</kbd><span>FIT DAY</span>
                 </section>
             </aside>
         </main>

@@ -5,7 +5,7 @@ const RATES = [0.25, 0.5, 1, 2, 4, 8]
 
 /** @type {{rel:string,s:number,e:number,n:number,fps:number,w:number,h:number,codec:string}[]} */
 let chunks = []
-const st = { t: 0, i: -1, f: 0, playing: false, rate: 2 }
+const st = { t: 0, i: -1, f: 0, playing: false, rate: 0.25 }
 let view = { a: 0, b: 1 } // visible timeline window (ms)
 
 // ---------- boot ----------
@@ -44,10 +44,7 @@ async function boot() {
 
   const first = chunks[0].s,
     last = chunks.at(-1).e
-  $("span").textContent = `${fmtDate(first)} → ${fmtDate(last)}`
-  $("a-chunks").textContent = chunks.length.toLocaleString()
-  const hours = chunks.reduce((a, c) => a + (c.e - c.s), 0) / 3.6e6
-  $("a-hours").textContent = `≈ ${Math.round(hours).toLocaleString()} H`
+  $("span").textContent = `${fmtDate(first)} – ${fmtDate(last)}`
 
   const fromHash = Number(new URLSearchParams(location.hash.slice(1)).get("t"))
   const t0 = Number.isFinite(fromHash) && fromHash > 0 ? fromHash : last
@@ -57,31 +54,28 @@ async function boot() {
   requestAnimationFrame(loop)
 }
 
-// ---------- time / format ----------
+// ---------- time / format (browser locale: date order, 12/24h, month names) ----------
 const pad = (n, w = 2) => String(n).padStart(w, "0")
-const MON = [
-  "JAN",
-  "FEB",
-  "MAR",
-  "APR",
-  "MAY",
-  "JUN",
-  "JUL",
-  "AUG",
-  "SEP",
-  "OCT",
-  "NOV",
-  "DEC"
-]
-const DOW = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"]
-const fmtDate = (t) => {
-  const d = new Date(t)
-  return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`
+const dtf = (o) => new Intl.DateTimeFormat(undefined, o)
+const FMT = {
+  date: dtf({ year: "numeric", month: "2-digit", day: "2-digit" }),
+  dateDow: dtf({
+    weekday: "short",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }),
+  time: dtf({ hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+  hm: dtf({ hour: "numeric", minute: "2-digit" }),
+  monthDay: dtf({ month: "short", day: "numeric" }),
+  dowMonthDay: dtf({ weekday: "short", month: "short", day: "numeric" }),
+  month: dtf({ month: "short" }),
+  year: dtf({ year: "numeric" })
 }
-const fmtTime = (t) => {
-  const d = new Date(t)
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
-}
+// DOM text is uppercased by CSS; canvas labels need it done here
+const up = (s) => s.toUpperCase()
+const fmtDate = (t) => FMT.date.format(t)
+const fmtTime = (t) => FMT.time.format(t)
 
 // index of last chunk with s <= t (or -1)
 function floorIdx(t) {
@@ -228,10 +222,13 @@ function stepChunk(d) {
 function layoutFrame() {
   const c = chunks[st.i]
   if (!c) return
-  const stage = $("stage")
-  const availW = stage.clientWidth - 248 - 36
-  const availH = stage.clientHeight - 36 - 52
-  const s = Math.min(availW / c.w, availH / c.h)
+  const vp = $("viewport")
+  const cs = getComputedStyle(vp)
+  const availW =
+    vp.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+  const availH =
+    vp.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
+  const s = Math.max(0, Math.min(availW / c.w, availH / c.h))
   $("frame").style.width = `${Math.floor(c.w * s)}px`
   $("frame").style.height = `${Math.floor(c.h * s)}px`
 }
@@ -255,6 +252,7 @@ function resize() {
   layoutFrame()
 }
 addEventListener("resize", resize)
+new ResizeObserver(layoutFrame).observe($("viewport"))
 
 const span = () => view.b - view.a
 const xOf = (t) => PAD + ((t - view.a) / span()) * (W - 2 * PAD)
@@ -310,7 +308,7 @@ function ticks() {
     while (+d <= view.b) {
       out.push([
         +d,
-        d.getMonth() === 0 ? `${d.getFullYear()}` : MON[d.getMonth()],
+        up(d.getMonth() === 0 ? FMT.year.format(d) : FMT.month.format(d)),
         d.getMonth() === 0
       ])
       d.setMonth(d.getMonth() + k)
@@ -321,7 +319,7 @@ function ticks() {
     while (+d <= view.b) {
       out.push([
         +d,
-        `${MON[d.getMonth()]} ${pad(d.getDate())}`,
+        up(FMT.monthDay.format(d)),
         d.getDate() === 1
       ])
       d.setDate(d.getDate() + (unit === "w" ? 7 : 1))
@@ -334,9 +332,7 @@ function ticks() {
       const midnight = x.getHours() === 0 && x.getMinutes() === 0
       out.push([
         t,
-        midnight
-          ? `${DOW[x.getDay()]} ${MON[x.getMonth()]} ${pad(x.getDate())}`
-          : `${pad(x.getHours())}:${pad(x.getMinutes())}`,
+        up(midnight ? FMT.dowMonthDay.format(x) : FMT.hm.format(x)),
         midnight
       ])
     }
@@ -438,7 +434,7 @@ function draw() {
     ctx.stroke()
     ctx.setLineDash([])
     const ht = tOf(hoverX),
-      label = `${fmtDate(ht)} ${fmtTime(ht)}`
+      label = up(`${fmtDate(ht)} ${fmtTime(ht)}`)
     const w = ctx.measureText(label).width + 10
     const lx = Math.min(Math.max(hoverX - w / 2, PAD), W - PAD - w)
     ctx.fillStyle = "#000"
@@ -588,9 +584,10 @@ function loop(now) {
 function hud() {
   const c = chunks[st.i]
   if (!c) return
-  const d = new Date(st.t)
+  const dateDow = FMT.dateDow.format(st.t)
   $("clock").textContent = fmtTime(st.t)
-  $("ftag-date").textContent = `${fmtDate(st.t)} ${DOW[d.getDay()]}`
+  $("ftag-date").textContent = dateDow
+  $("ftag-rate").textContent = `${st.rate}×`
   $("ftag-frame").textContent = `FRAME ${pad(st.f + 1, 3)}/${pad(c.n, 3)}`
   $("ftag-load").textContent =
     loading !== -1
@@ -601,7 +598,7 @@ function hud() {
   $("state").textContent = st.playing ? "● PLAYING" : "PAUSED"
   $("state").style.color = st.playing ? "var(--red)" : ""
   $("state").style.borderColor = st.playing ? "var(--red)" : ""
-  $("t-date").textContent = `${fmtDate(st.t)} ${DOW[d.getDay()]}`
+  $("t-date").textContent = dateDow
   $("t-time").textContent = fmtTime(st.t)
   $("s-chunk").textContent = c.rel.split("/")[2]
   $("s-index").textContent =
