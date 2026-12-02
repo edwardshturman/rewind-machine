@@ -9,6 +9,7 @@
     --panel-w: 248px;
     --gutter: 14px; /* shared left edge: header + player */
     --timeline-h: 132px;
+    --tab-gap: 6px; /* space between a box's label tab and the box */
     color-scheme: dark;
 }
 
@@ -172,16 +173,20 @@ header.top {
 .panel {
     display: flex;
     flex-direction: column;
-    gap: 28px;
-    padding: 18px 14px 14px 0;
+    gap: calc(40px + var(--tab-gap)); /* room for the next section's tab, which sits above its box */
+    padding: calc(36px + var(--tab-gap)) 14px 14px 0;
     overflow: auto;
 }
 .panel section.brk {
-    padding: 0 10px 10px;
+    padding: 10px;
 }
-.panel section.brk > .tab {
-    transform: translateY(-50%);
-    margin-left: -4px;
+/* label tab sits just above its box, flush with the box's left corner */
+.panel section.brk > .tab,
+.boot > .brk > .tab,
+dialog form > .tab {
+    position: absolute;
+    bottom: calc(100% + var(--tab-gap));
+    left: 0;
 }
 dl {
     display: grid;
@@ -239,14 +244,9 @@ footer.timeline {
 }
 .boot > .brk {
     width: 360px;
-    padding: 0 18px 18px;
+    padding: 18px;
     display: grid;
     gap: 10px;
-}
-.boot > .brk > .tab {
-    transform: translateY(-50%);
-    justify-self: start;
-    margin-left: -8px;
 }
 .boot-msg {
     font-size: 13px;
@@ -266,21 +266,16 @@ dialog {
     color: var(--fg);
     border: 0;
     padding: 0;
-    overflow: visible; /* UA default (auto) clips the half-raised GO TO tab */
+    overflow: visible; /* UA default (auto) clips the GO TO tab above the box */
 }
 dialog::backdrop {
     background: rgb(0 0 0 / 0.7);
 }
 dialog form {
-    padding: 0 18px 18px;
+    padding: 18px;
     display: grid;
     gap: 12px;
     width: 340px;
-}
-dialog form > .tab {
-    transform: translateY(-50%);
-    justify-self: start;
-    margin-left: -8px;
 }
 dialog input {
     font: 13px var(--mono);
